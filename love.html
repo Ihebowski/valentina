@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Yay! You're My Valentine</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Space+Grotesk:wght@400;500;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: radial-gradient(circle at 20% 20%, #ffe3ed 0, #ffd1dc 28%, transparent 45%),
+            radial-gradient(circle at 80% 0%, #d2f3ff 0, #b6e4ff 22%, transparent 38%),
+            linear-gradient(135deg, #ffb3c1 0%, #ffcfd2 40%, #dbeafe 100%);
+      --card: rgba(255, 255, 255, 0.86);
+      --text: #1f2937;
+      --muted: #4b5563;
+      --accent: #ff4f7d;
+      --accent-2: #6b8afd;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: 'Space Grotesk', system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      display: grid;
+      place-items: center;
+      overflow: hidden;
+      color: var(--text);
+    }
+
+    .card {
+      position: relative;
+      width: min(720px, 92vw);
+      padding: 40px 44px;
+      border-radius: 30px;
+      background: var(--card);
+      backdrop-filter: blur(12px);
+      box-shadow: 0 25px 60px rgba(0, 0, 0, 0.12);
+      border: 1px solid rgba(255, 255, 255, 0.7);
+      overflow: hidden;
+    }
+
+    .card::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background: linear-gradient(155deg, rgba(255, 255, 255, 0.28), rgba(255, 255, 255, 0));
+    }
+
+    h1 {
+      font-family: 'Playfair Display', 'Space Grotesk', serif;
+      margin: 6px 0 10px;
+      font-size: clamp(2.4rem, 4vw, 3rem);
+      letter-spacing: -0.03em;
+      color: #0f172a;
+    }
+
+    p {
+      margin: 10px 0 18px;
+      font-size: 1.05rem;
+      line-height: 1.7;
+      color: var(--muted);
+    }
+
+    .highlight {
+      font-weight: 700;
+      color: var(--accent);
+    }
+
+    .cta {
+      margin-top: 16px;
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      background: linear-gradient(120deg, #ff4f7d, #ff8fb1);
+      color: white;
+      padding: 14px 18px;
+      border-radius: 14px;
+      text-decoration: none;
+      font-weight: 700;
+      box-shadow: 0 14px 30px rgba(255, 79, 125, 0.3);
+      transition: transform 0.15s ease, box-shadow 0.2s ease;
+    }
+
+    .cta:hover { transform: translateY(-2px); box-shadow: 0 18px 40px rgba(255, 79, 125, 0.35); }
+    .cta:active { transform: translateY(0); }
+
+    .tagline {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 12px;
+      background: rgba(255, 255, 255, 0.8);
+      border-radius: 999px;
+      border: 1px solid rgba(0, 0, 0, 0.04);
+      font-size: 0.98rem;
+      color: var(--accent-2);
+      font-weight: 700;
+    }
+
+    .hearts {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      overflow: hidden;
+    }
+
+    .heart {
+      position: absolute;
+      width: 18px;
+      height: 18px;
+      background: var(--heart-color, #ff4f7d);
+      transform: rotate(45deg) scale(var(--scale, 1));
+      animation: fall var(--dur, 8s) cubic-bezier(0.42, 0, 0.58, 1) infinite;
+      opacity: 0.85;
+    }
+
+    .heart::before,
+    .heart::after {
+      content: '';
+      position: absolute;
+      width: 18px;
+      height: 18px;
+      background: var(--heart-color, #ff4f7d);
+      border-radius: 50%;
+    }
+
+    .heart::before { top: -9px; left: 0; }
+    .heart::after { left: -9px; top: 0; }
+
+    @keyframes fall {
+      0% {
+        transform: translate3d(0, -12%, 0) rotate(45deg) scale(var(--scale, 1));
+        opacity: 0;
+      }
+      20% { opacity: 0.95; }
+      60% {
+        transform: translate3d(var(--tx, 30px), 60vh, 0) rotate(calc(45deg + var(--rot, 0deg))) scale(calc(var(--scale, 1) * 1.05));
+        opacity: 0.9;
+      }
+      100% {
+        transform: translate3d(calc(var(--tx, 30px) * 1.4), 110vh, 0) rotate(calc(45deg + var(--rot, 0deg) + 20deg)) scale(calc(var(--scale, 1) * 1.08));
+        opacity: 0;
+      }
+    }
+
+    .pulse {
+      position: absolute;
+      width: 140px;
+      height: 140px;
+      border-radius: 999px;
+      background: rgba(255, 79, 125, 0.1);
+      top: -30px;
+      right: -30px;
+      animation: pulse 2.6s ease-in-out infinite;
+      pointer-events: none;
+    }
+
+    @keyframes pulse {
+      0% { transform: scale(0.8); opacity: 0.6; }
+      50% { transform: scale(1.05); opacity: 0.25; }
+      100% { transform: scale(1.25); opacity: 0; }
+    }
+
+    .content { position: relative; z-index: 1; }
+  </style>
+</head>
+<body>
+  <div class="hearts" id="hearts"></div>
+
+  <div class="card">
+    <div class="pulse"></div>
+    <div class="content">
+      <div class="tagline">We have a date ♡</div>
+      <h1>You just made my whole month.</h1>
+      <p>
+        Thank you for saying <span class="highlight">yes</span>. Expect playlists, sunsets, and too many photos of us laughing at nothing. 
+        Tonight, the universe feels perfectly aligned — and it's because you are in it with me.
+      </p>
+      <p>
+        Here's to shared desserts, long walks, and a story we get to write together. I'm all in.
+      </p>
+      <a class="cta" href="index.html">Back to the cute page</a>
+    </div>
+  </div>
+
+  <script>
+    const heartsContainer = document.getElementById('hearts');
+    const colors = ['#ff4f7d', '#ff8fb1', '#ff6f91', '#f9a8d4', '#f472b6'];
+
+    function createHeart() {
+      const heart = document.createElement('div');
+      heart.className = 'heart';
+      const size = Math.random() * 12 + 12;
+      heart.style.width = `${size}px`;
+      heart.style.height = `${size}px`;
+      heart.style.left = `${Math.random() * 100}%`;
+      heart.style.animationDuration = `${Math.random() * 4 + 6}s`;
+      heart.style.animationDelay = `${Math.random() * 1.6}s`;
+      heart.style.setProperty('--dur', `${Math.random() * 4 + 6}s`);
+      heart.style.setProperty('--tx', `${(Math.random() * 80 - 40)}px`);
+      heart.style.setProperty('--rot', `${(Math.random() * 60 - 30)}deg`);
+      heart.style.setProperty('--scale', `${Math.random() * 0.4 + 0.8}`);
+      const color = colors[Math.floor(Math.random() * colors.length)];
+      heart.style.background = color;
+      heart.style.setProperty('--heart-color', color);
+      heartsContainer.appendChild(heart);
+      setTimeout(() => heart.remove(), 11000);
+    }
+
+    // Initial burst
+    for (let i = 0; i < 24; i++) {
+      setTimeout(createHeart, i * 120);
+    }
+    // Continuous drizzle
+    setInterval(createHeart, 700);
+  </script>
+</body>
+</html>

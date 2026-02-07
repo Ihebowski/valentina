@@ -1,0 +1,477 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Be My Valentine</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Space+Grotesk:wght@400;500;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: linear-gradient(135deg, #ffe9d6 0%, #f8bfbf 35%, #ffe6f0 100%);
+      --card: rgba(255, 255, 255, 0.76);
+      --accent: #ff6f61;
+      --accent-2: #1f6f8b;
+      --text: #2a2a2a;
+      --muted: #5c5c5c;
+      --shadow: 0 18px 45px rgba(0, 0, 0, 0.12);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      background: var(--bg);
+      font-family: 'Space Grotesk', system-ui, -apple-system, sans-serif;
+      color: var(--text);
+      overflow: hidden;
+    }
+
+    .glow {
+      position: absolute;
+      width: 38vw;
+      height: 38vw;
+      max-width: 520px;
+      filter: blur(90px);
+      opacity: 0.35;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .glow--one { background: #ff6f61; top: 6%; left: 10%; }
+    .glow--two { background: #1f6f8b; bottom: 5%; right: 8%; }
+
+    .card {
+      position: relative;
+      z-index: 1;
+      width: min(540px, 90vw);
+      padding: 32px 36px 40px;
+      border-radius: 28px;
+      background: var(--card);
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(255, 255, 255, 0.6);
+      text-align: center;
+      overflow: hidden;
+    }
+
+    .card::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(145deg, rgba(255, 255, 255, 0.22), rgba(255, 255, 255, 0));
+      pointer-events: none;
+    }
+
+    h1 {
+      font-family: 'Playfair Display', 'Space Grotesk', serif;
+      font-size: clamp(2.1rem, 3vw, 2.6rem);
+      margin: 6px 0 10px;
+      letter-spacing: -0.02em;
+    }
+
+    p {
+      margin: 0 0 22px;
+      color: var(--muted);
+      font-size: 1rem;
+      line-height: 1.5;
+    }
+
+    .buttons {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+      gap: 16px;
+      margin-top: 12px;
+    }
+
+    button {
+      cursor: pointer;
+      border: none;
+      border-radius: 14px;
+      padding: 14px 16px;
+      font-size: 1.05rem;
+      font-weight: 700;
+      transition: transform 0.15s ease, box-shadow 0.15s ease, filter 0.2s ease;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.12);
+      color: white;
+    }
+
+    .yes {
+      background: linear-gradient(120deg, #ff6f61, #ff9773);
+    }
+
+    .no {
+      background: linear-gradient(120deg, #1f6f8b, #0d4d68);
+    }
+
+    button:hover { transform: translateY(-2px) scale(1.01); filter: brightness(1.05); }
+    button:active { transform: translateY(0); box-shadow: 0 8px 20px rgba(0, 0, 0, 0.16); }
+
+    .meta {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      margin: 18px auto 0;
+      color: var(--muted);
+      font-size: 0.95rem;
+    }
+
+    .badge {
+      padding: 6px 10px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.6);
+      border: 1px solid rgba(0, 0, 0, 0.04);
+      color: var(--accent-2);
+      font-weight: 700;
+      letter-spacing: 0.02em;
+    }
+
+    .quiz-backdrop {
+      position: fixed;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: rgba(10, 20, 30, 0.35);
+      backdrop-filter: blur(6px);
+      z-index: 10;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease;
+    }
+
+    .quiz-backdrop.show {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .quiz {
+      background: #0f1b2a;
+      color: #f4f4f4;
+      width: min(440px, 92vw);
+      padding: 26px 28px 24px;
+      border-radius: 20px;
+      position: relative;
+      box-shadow: 0 24px 55px rgba(0, 0, 0, 0.35);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .close-quiz {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      background: rgba(255, 255, 255, 0.08);
+      color: #f4f4f4;
+      font-size: 1.2rem;
+      font-weight: 700;
+      line-height: 0;
+      padding: 0;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.12s ease, background 0.2s ease, opacity 0.2s ease;
+    }
+
+    .close-quiz:hover { transform: scale(1.05); background: rgba(255, 255, 255, 0.16); }
+    .close-quiz:active { transform: scale(0.98); }
+
+    .quiz h2 {
+      margin: 0 0 10px;
+      font-size: 1.4rem;
+      letter-spacing: -0.01em;
+    }
+
+    .question {
+      font-size: 1.1rem;
+      margin: 8px 0 12px;
+      line-height: 1.5;
+    }
+
+    .timer {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(255, 255, 255, 0.08);
+      padding: 8px 12px;
+      border-radius: 12px;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+    }
+
+    .timer-bar {
+      width: 100%;
+      height: 6px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.18);
+      overflow: hidden;
+      margin: 12px 0 16px;
+    }
+
+    .timer-fill {
+      height: 100%;
+      background: linear-gradient(120deg, #ff6f61, #f4d35e);
+      width: 100%;
+      transform-origin: left;
+      transition: width 0.1s linear;
+    }
+
+    .input-row {
+      display: flex;
+      gap: 10px;
+      margin-top: 10px;
+    }
+
+    .input-row input {
+      flex: 1;
+      padding: 12px 14px;
+      border-radius: 12px;
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      background: rgba(255, 255, 255, 0.08);
+      color: #f4f4f4;
+      font-size: 1rem;
+    }
+
+    .input-row input:focus { outline: 2px solid rgba(255, 255, 255, 0.3); }
+
+    .quiz button {
+      box-shadow: none;
+      padding: 12px 16px;
+      font-size: 1rem;
+    }
+
+    .status {
+      margin-top: 10px;
+      font-size: 0.97rem;
+      color: #ffd7d7;
+      min-height: 22px;
+    }
+
+    .toast {
+      position: fixed;
+      top: 18px;
+      right: 18px;
+      background: #0f1b2a;
+      color: #f4f4f4;
+      padding: 14px 16px;
+      border-radius: 12px;
+      box-shadow: 0 16px 36px rgba(0, 0, 0, 0.25);
+      opacity: 0;
+      transform: translateY(-12px);
+      transition: opacity 0.25s ease, transform 0.25s ease;
+      z-index: 20;
+      pointer-events: none;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    @media (max-width: 520px) {
+      .card { padding: 26px 24px 32px; }
+      h1 { font-size: 2rem; }
+      .quiz { padding: 22px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="glow glow--one"></div>
+  <div class="glow glow--two"></div>
+
+  <div class="card">
+    <h1>Will you be my Valentine?</h1>
+    <p>
+      I promise laughter, adventures, and the best playlists. Say yes and let's make February 14 unforgettable.
+    </p>
+    <div class="buttons">
+      <button class="yes" id="yesBtn">Yes, absolutely</button>
+      <button class="no" id="noBtn">No (brave choice)</button>
+    </div>
+    <div class="meta">
+      <span class="badge">No pressure — just math.</span>
+      <span class="badge">Timer: 8s per quiz</span>
+    </div>
+  </div>
+
+  <div class="quiz-backdrop" id="quizBackdrop" aria-hidden="true">
+    <div class="quiz" role="dialog" aria-modal="true" aria-labelledby="quizTitle">
+      <button class="close-quiz" id="closeQuiz" aria-label="Close quiz">×</button>
+      <h2 id="quizTitle">Escape the No</h2>
+      <div class="timer" id="timerLabel">8s left</div>
+      <div class="timer-bar"><div class="timer-fill" id="timerFill"></div></div>
+      <div class="question" id="question"></div>
+      <div class="input-row">
+        <input type="number" id="answer" placeholder="Your answer" autocomplete="off" />
+        <button class="yes" id="submit">Submit</button>
+      </div>
+      <div class="status" id="status"></div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    const noBtn = document.getElementById('noBtn');
+    const yesBtn = document.getElementById('yesBtn');
+    const backdrop = document.getElementById('quizBackdrop');
+    const questionEl = document.getElementById('question');
+    const answerEl = document.getElementById('answer');
+    const submitBtn = document.getElementById('submit');
+    const timerLabel = document.getElementById('timerLabel');
+    const timerFill = document.getElementById('timerFill');
+    const statusEl = document.getElementById('status');
+    const toast = document.getElementById('toast');
+    const closeQuiz = document.getElementById('closeQuiz');
+
+    let correctAnswer = null;
+    let countdown = null;
+    const TIME_LIMIT = 8; // seconds
+
+    const quizTemplates = [
+      () => {
+        const a = rand(7, 15);
+        const b = rand(6, 14);
+        const c = rand(2, 8);
+        return {
+          q: `Compute ( ${a}² + ${b}² ) − ${a}·${b} + ${c}!`,
+          a: a * a + b * b - a * b + factorial(c)
+        };
+      },
+      () => {
+        const a = rand(12, 25);
+        const b = rand(7, 14);
+        return {
+          q: `What is the greatest common divisor of ${a * b} and ${a * 3}?`,
+          a: a
+        };
+      },
+      () => {
+        const a = rand(5, 9);
+        const b = rand(2, 5);
+        return {
+          q: `Evaluate ${a}³ − ${b}³ + 2·${a}·${b}`,
+          a: Math.pow(a, 3) - Math.pow(b, 3) + 2 * a * b
+        };
+      },
+      () => {
+        const a = rand(8, 15);
+        const b = rand(3, 9);
+        const c = rand(2, 5);
+        return {
+          q: `Solve for the integer: ( ${a} × ${b} ) + ( ${c}² × ${b} )`,
+          a: a * b + Math.pow(c, 2) * b
+        };
+      },
+      () => {
+        const a = rand(11, 17);
+        const b = rand(2, 9);
+        return {
+          q: `Compute 2·${a}! / (${a} − ${b})`,
+          a: 2 * factorial(a) / (a - b)
+        };
+      }
+    ];
+
+    function rand(min, max) {
+      return Math.floor(Math.random() * (max - min + 1)) + min;
+    }
+
+    function factorial(n) {
+      let res = 1;
+      for (let i = 2; i <= n; i++) res *= i;
+      return res;
+    }
+
+    function startQuiz() {
+      const quiz = quizTemplates[Math.floor(Math.random() * quizTemplates.length)]();
+      correctAnswer = quiz.a;
+      questionEl.textContent = quiz.q;
+      answerEl.value = '';
+      statusEl.textContent = '';
+      answerEl.focus();
+      showBackdrop();
+      startTimer();
+    }
+
+    function startTimer() {
+      let timeLeft = TIME_LIMIT;
+      updateTimer(timeLeft);
+      clearInterval(countdown);
+      countdown = setInterval(() => {
+        timeLeft -= 1;
+        updateTimer(timeLeft);
+        if (timeLeft <= 0) {
+          clearInterval(countdown);
+          statusEl.textContent = 'Time\'s up! Another quiz is coming...';
+          setTimeout(startQuiz, 750);
+        }
+      }, 1000);
+    }
+
+    function updateTimer(timeLeft) {
+      timerLabel.textContent = `${timeLeft}s left`;
+      const width = Math.max(0, (timeLeft / TIME_LIMIT) * 100);
+      timerFill.style.width = `${width}%`;
+    }
+
+    function showBackdrop() {
+      backdrop.classList.add('show');
+      backdrop.setAttribute('aria-hidden', 'false');
+    }
+
+    function hideBackdrop() {
+      backdrop.classList.remove('show');
+      backdrop.setAttribute('aria-hidden', 'true');
+      clearInterval(countdown);
+    }
+
+    function showToast(message) {
+      toast.textContent = message;
+      toast.classList.add('show');
+      setTimeout(() => toast.classList.remove('show'), 1900);
+    }
+
+    function handleSubmit() {
+      const userValue = Number(answerEl.value.trim());
+      if (Number.isNaN(userValue)) {
+        statusEl.textContent = 'Enter a number — no shortcuts!';
+        return;
+      }
+
+      if (Math.abs(userValue - correctAnswer) < 1e-9) {
+        statusEl.textContent = 'Impressive! But yes is the easier path.';
+        showToast('Math approved. Now, say yes?');
+        hideBackdrop();
+      } else {
+        statusEl.textContent = 'Wrong — new challenge!';
+        setTimeout(startQuiz, 850);
+      }
+    }
+
+    noBtn.addEventListener('click', startQuiz);
+    submitBtn.addEventListener('click', handleSubmit);
+    answerEl.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') handleSubmit();
+    });
+
+    closeQuiz.addEventListener('click', () => {
+      statusEl.textContent = '';
+      hideBackdrop();
+    });
+
+    yesBtn.addEventListener('click', () => {
+      window.location.href = 'love.html';
+    });
+  </script>
+</body>
+</html>
