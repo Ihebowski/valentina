@@ -28,14 +28,15 @@
       background: var(--bg);
       font-family: 'Space Grotesk', system-ui, -apple-system, sans-serif;
       color: var(--text);
-      overflow: hidden;
+      overflow-x: hidden;
+      overflow-y: auto;
+      padding: 18px;
     }
 
     .glow {
       position: absolute;
-      width: 38vw;
-      height: 38vw;
-      max-width: 520px;
+      width: clamp(320px, 38vw, 520px);
+      height: clamp(320px, 38vw, 520px);
       filter: blur(90px);
       opacity: 0.35;
       pointer-events: none;
@@ -48,7 +49,7 @@
     .card {
       position: relative;
       z-index: 1;
-      width: min(540px, 90vw);
+      width: min(560px, 94vw);
       padding: 32px 36px 40px;
       border-radius: 28px;
       background: var(--card);
@@ -83,10 +84,13 @@
 
     .buttons {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
       gap: 16px;
       margin-top: 12px;
     }
+
+    .buttons.swap .yes { order: 2; }
+    .buttons.swap .no { order: 1; }
 
     button {
       cursor: pointer;
@@ -108,6 +112,16 @@
       background: linear-gradient(120deg, #1f6f8b, #0d4d68);
     }
 
+    .no.hide-hover {
+      opacity: 0;
+      transform: translateY(-12px);
+    }
+
+    .no.shrink {
+      transform: scale(var(--shrink, 0.85));
+      opacity: 0.85;
+    }
+
     button:hover { transform: translateY(-2px) scale(1.01); filter: brightness(1.05); }
     button:active { transform: translateY(0); box-shadow: 0 8px 20px rgba(0, 0, 0, 0.16); }
 
@@ -119,6 +133,7 @@
       margin: 18px auto 0;
       color: var(--muted);
       font-size: 0.95rem;
+      flex-wrap: wrap;
     }
 
     .badge {
@@ -277,10 +292,24 @@
       transform: translateY(0);
     }
 
-    @media (max-width: 520px) {
-      .card { padding: 26px 24px 32px; }
-      h1 { font-size: 2rem; }
-      .quiz { padding: 22px; }
+    @media (max-width: 780px) {
+      body { padding: 14px; }
+      .card { width: 96vw; padding: 28px 26px 32px; border-radius: 24px; }
+      .buttons { grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); }
+      .glow { width: clamp(260px, 48vw, 420px); height: clamp(260px, 48vw, 420px); filter: blur(75px); }
+      .quiz { width: min(480px, 96vw); padding: 24px; }
+      .timer { font-size: 0.95rem; }
+    }
+
+    @media (max-width: 540px) {
+      body { padding: 12px; }
+      .card { padding: 24px 20px 28px; border-radius: 22px; }
+      .buttons { grid-template-columns: 1fr; }
+      .input-row { flex-direction: column; }
+      .quiz { width: 96vw; padding: 20px; }
+      h1 { font-size: 1.9rem; }
+      p { font-size: 0.98rem; }
+      .timer { width: 100%; justify-content: center; }
     }
   </style>
 </head>
@@ -332,10 +361,13 @@
     const statusEl = document.getElementById('status');
     const toast = document.getElementById('toast');
     const closeQuiz = document.getElementById('closeQuiz');
+    const buttons = document.querySelector('.buttons');
 
     let correctAnswer = null;
     let countdown = null;
     const TIME_LIMIT = 8; // seconds
+    let noStage = 0; // 0 hide, 1 swap, 2 shrink, 3 quiz
+    let shrinkFactor = 0.85;
 
     const quizTemplates = [
       () => {
@@ -458,7 +490,6 @@
       }
     }
 
-    noBtn.addEventListener('click', startQuiz);
     submitBtn.addEventListener('click', handleSubmit);
     answerEl.addEventListener('keydown', (e) => {
       if (e.key === 'Enter') handleSubmit();
@@ -472,6 +503,47 @@
     yesBtn.addEventListener('click', () => {
       window.location.href = 'love.html';
     });
+
+    function handleNoHover() {
+      if (noStage === 0) {
+        noBtn.classList.add('hide-hover');
+      } else if (noStage === 1) {
+        buttons.classList.add('swap');
+      } else if (noStage === 2) {
+        shrinkFactor = Math.max(0.45, shrinkFactor - 0.1);
+        noBtn.style.setProperty('--shrink', shrinkFactor.toString());
+        noBtn.classList.add('shrink');
+      }
+    }
+
+    function handleNoClick(e) {
+      if (noStage === 0) {
+        e.preventDefault();
+        noStage = 1;
+        noBtn.classList.remove('hide-hover');
+        buttons.classList.add('swap');
+        showToast('Quick! It dodged you.');
+        return;
+      }
+      if (noStage === 1) {
+        e.preventDefault();
+        noStage = 2;
+        buttons.classList.add('swap');
+        showToast('Sneaky swap! Try again.');
+        return;
+      }
+      if (noStage === 2) {
+        e.preventDefault();
+        noStage = 3;
+        noBtn.classList.add('shrink');
+        showToast('It keeps shrinking... last chance!');
+        return;
+      }
+      startQuiz();
+    }
+
+    noBtn.addEventListener('mouseenter', handleNoHover);
+    noBtn.addEventListener('click', handleNoClick);
   </script>
 </body>
 </html>

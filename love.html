@@ -30,11 +30,12 @@
       place-items: center;
       overflow: hidden;
       color: var(--text);
+      padding: 18px;
     }
 
     .card {
       position: relative;
-      width: min(720px, 92vw);
+      width: min(760px, 94vw);
       padding: 40px 44px;
       border-radius: 30px;
       background: var(--card);
@@ -55,7 +56,7 @@
     h1 {
       font-family: 'Playfair Display', 'Space Grotesk', serif;
       margin: 6px 0 10px;
-      font-size: clamp(2.4rem, 4vw, 3rem);
+      font-size: clamp(2.2rem, 4vw, 3rem);
       letter-spacing: -0.03em;
       color: #0f172a;
     }
@@ -169,6 +170,21 @@
     }
 
     .content { position: relative; z-index: 1; }
+
+    @media (max-width: 780px) {
+      body { padding: 14px; }
+      .card { width: 96vw; padding: 30px 28px; border-radius: 24px; }
+      h1 { font-size: clamp(2rem, 6vw, 2.6rem); }
+      p { font-size: 1rem; line-height: 1.6; }
+    }
+
+    @media (max-width: 540px) {
+      body { padding: 12px; }
+      .card { padding: 24px 20px; border-radius: 22px; }
+      h1 { font-size: 1.8rem; }
+      .cta { width: 100%; justify-content: center; text-align: center; }
+      .tagline { width: 100%; justify-content: center; }
+    }
   </style>
 </head>
 <body>
